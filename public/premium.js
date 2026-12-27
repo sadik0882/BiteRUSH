@@ -4,50 +4,59 @@
   const spring = 'cubic-bezier(.22,1,.36,1)';
   const q = s => document.querySelector(s);
 
-  // ব্যাকগ্রাউন্ড: রেশমি আলোর ঢেউ আর ভাসমান সোনালি কণা
-  const cv = document.createElement('canvas'); cv.id = 'fx'; cv.setAttribute('aria-hidden', 'true');
-  document.body.prepend(cv);
-  const g = cv.getContext('2d');
-  const spark = document.createElement('canvas'); spark.width = spark.height = 32;
-  const sg = spark.getContext('2d'), glow = sg.createRadialGradient(16, 16, 0, 16, 16, 16);
-  glow.addColorStop(0, '#fff3c4'); glow.addColorStop(.25, '#ffb347'); glow.addColorStop(1, '#ff7a4500');
-  sg.fillStyle = glow; sg.fillRect(0, 0, 32, 32);
-  let w, h, dots, waves;
-  const size = () => {
-    w = cv.width = innerWidth; h = cv.height = innerHeight;
-    dots = Array.from({ length: w < 700 ? 22 : 48 }, () => ({ x: Math.random() * w, y: Math.random() * h, r: 6 + Math.random() * 14, v: 10 + Math.random() * 26, p: Math.random() * 7 }));
-    waves = [['255,122,69', .28], ['214,61,107', .62], ['255,183,71', .9]].map(([c, at], i) => {
-      const grad = g.createLinearGradient(0, 0, w, 0);
-      grad.addColorStop(0, `rgba(${c},0)`); grad.addColorStop(.5, `rgba(${c},.55)`); grad.addColorStop(1, `rgba(${c},0)`);
-      return { grad, at, i };
-    });
+  // ব্যাকগ্রাউন্ডে ভাসমান আলো
+  document.body.insertAdjacentHTML('afterbegin', '<div id="fx" aria-hidden="true"><i></i><i></i><i></i><i></i></div>');
+
+  // হিরো: বাছাই করা খাবার ঘুরে ঘুরে আসে
+  const picks = [
+    { id: 36, bn: 'কাচ্চি বিরিয়ানি', en: 'Kacchi Biryani' },
+    { id: 5, bn: 'বার্গার ও ফ্রাই', en: 'Burger + Fries' },
+    { id: 10, bn: 'পিৎজা', en: 'Pizza' },
+    { id: 43, bn: 'রসমালাই', en: 'Rasmalai' }
+  ];
+  const words = {
+    bn: { tag: '🔥 আজকের বাছাই', head: 'ক্ষুধা লাগলেই<br><b>BiteRUSH</b>', sub: 'গরম খাবার, পছন্দের স্বাদ, সোজা আপনার দরজায়।', cta: 'অর্ডার করুন →' },
+    en: { tag: '🔥 Today’s pick', head: 'Hungry?<br><b>BiteRUSH</b> it.', sub: 'Hot food and favourite flavours, straight to your door.', cta: 'Order now →' }
   };
-  let last = 0;
-  const draw = now => {
-    const t = now / 1000, dt = Math.min((now - last) / 1000, .05); last = now;
-    g.clearRect(0, 0, w, h);
-    g.lineWidth = 1.2;
-    for (const wv of waves) {
-      g.strokeStyle = wv.grad;
-      for (let k = 0; k < 11; k++) {
-        g.beginPath();
-        for (let x = 0; x <= w + 24; x += 24) {
-          const y = h * wv.at + Math.sin(x / 260 + t * .55 + wv.i * 2 + k * .13) * (60 + k * 5) + Math.sin(x / 120 - t * .35 + k * .21) * 22 + k * 7;
-          x ? g.lineTo(x, y) : g.moveTo(x, y);
-        }
-        g.stroke();
-      }
+  q('#sectionTitle').insertAdjacentHTML('beforebegin',
+    '<section class="hero" id="hero"><div><small></small><h1></h1><p></p><button class="hero-cta" type="button"></button></div>' +
+    '<div class="stage"><img alt=""><span class="glass-chip a"></span><span class="glass-chip b"></span></div></section>');
+  const hero = q('#hero'), plate = hero.querySelector('img'), sel = q('#langSel');
+  let n = 0;
+  const show = () => {
+    const l = sel.value === 'bn' ? 'bn' : 'en', t = words[l], f = picks[n];
+    hero.querySelector('small').textContent = t.tag;
+    hero.querySelector('h1').innerHTML = t.head;
+    hero.querySelector('p').textContent = t.sub;
+    hero.querySelector('button').textContent = t.cta;
+    plate.alt = f[l];
+    if (plate.getAttribute('src') !== '/img/' + f.id) {
+      plate.src = '/img/' + f.id;
+      if (!still) plate.animate([{ opacity: 0, transform: 'rotate(-60deg) scale(.6)' }, { opacity: 1, transform: 'none' }], { duration: 900, easing: spring });
     }
-    for (const d of dots) {
-      d.y -= d.v * dt; if (d.y < -d.r) { d.y = h + d.r; d.x = Math.random() * w; }
-      g.globalAlpha = .45 + .4 * Math.sin(t * 1.6 + d.p);
-      g.drawImage(spark, d.x + Math.sin(t * .7 + d.p) * 18, d.y, d.r, d.r);
-    }
-    g.globalAlpha = 1;
-    if (!still) requestAnimationFrame(draw);
+    hero.querySelector('.a').textContent = f[l];
+    const item = typeof allFoods !== 'undefined' && allFoods.find(x => x.id === f.id);
+    hero.querySelector('.b').innerHTML = item ? `${priceHTML(item)} <em>-${item.off}%</em>` : '';
   };
-  size(); addEventListener('resize', () => { size(); if (still) draw(0); });
-  requestAnimationFrame(draw);
+  hero.querySelector('button').addEventListener('click', () => q(`#foodGrid img[src="/img/${picks[n].id}"]`)?.closest('.food-card').click());
+  sel.addEventListener('change', show);
+  show();
+  if (!still) setInterval(() => { if (!document.hidden && !hero.matches(':hover')) { n = (n + 1) % picks.length; show(); } }, 4500);
+  // শুধু "সব" ক্যাটাগরিতে, আর সার্চ না করলে দেখাবে
+  const sync = () => {
+    const first = q('#catBar .cat-btn');
+    hero.style.display = !q('#searchInput').value && (!first || first.classList.contains('active')) ? '' : 'none';
+  };
+  new MutationObserver(() => { sync(); show(); }).observe(q('#foodGrid'), { childList: true });
+  sync();
+
+  // কার্ডের উপর আলো মাউসের সাথে ঘোরে
+  if (fine && !still) q('#foodGrid').addEventListener('pointermove', e => {
+    const c = e.target.closest('.food-card'); if (!c) return;
+    const r = c.getBoundingClientRect();
+    c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  });
 
   if (!still) {
     // কার্ড স্ক্রল করলে একটার পর একটা আসে
@@ -110,15 +119,24 @@
     was = open;
   }).observe(ok, { attributes: true, attributeFilter: ['class'] });
 
-  document.body.insertAdjacentHTML('beforeend', '<div id="chat" role="dialog"><b>BiteRUSH AI</b><div id="chatLog" aria-live="polite"></div><form id="chatForm" style="display:grid"><input id="chatIn" maxlength="300" autocomplete="off"></form></div><button id="orb" aria-label="AI assistant">✦</button>');
+  document.body.insertAdjacentHTML('beforeend', '<div id="chat" role="dialog"><div class="chat-head"><b>BiteRUSH AI</b><button type="button" id="chatClose" aria-label="Close">✕</button></div><div id="chatLog" aria-live="polite"></div><form id="chatForm"><input id="chatIn" maxlength="300" autocomplete="off"><button id="chatSend" aria-label="Send">➤</button></form></div><button id="orb" aria-label="AI assistant">✦</button>');
   const $ = id => document.getElementById(id);
   const say = (text, me) => { const p = document.createElement('p'); p.textContent = text; if (me) p.className = 'me'; $('chatLog').append(p); p.scrollIntoView({ block: 'nearest' }); return p; };
-  $('orb').onclick = () => {
-    $('chat').classList.toggle('open');
+  // ভাষা বদলালে চ্যাটের লেখাও বদলায়
+  let hello;
+  const relabel = () => {
     $('chatIn').placeholder = lang === 'bn' ? 'প্রশ্ন লিখুন...' : 'Type a question...';
-    if (!$('chatLog').children.length) say(lang === 'bn' ? 'আসসালামু আলাইকুম! কী খেতে চান? বাজেটও বলতে পারেন।' : 'Hi! What would you like to eat? You can tell me your budget.');
-    $('chatIn').focus();
+    if (hello) hello.textContent = lang === 'bn' ? 'আসসালামু আলাইকুম! কী খেতে চান? বাজেটও বলতে পারেন।' : 'Hi! What would you like to eat? You can tell me your budget.';
   };
+  $('langSel').addEventListener('change', relabel);
+  $('orb').onclick = () => {
+    const open = $('chat').classList.toggle('open');
+    if (!hello) hello = say('');
+    relabel();
+    if (open) $('chatIn').focus();
+  };
+  $('chatClose').onclick = () => $('chat').classList.remove('open');
+  $('chat').addEventListener('keydown', e => { if (e.key === 'Escape') $('chat').classList.remove('open'); });
   $('chatForm').onsubmit = async e => {
     e.preventDefault();
     const q = $('chatIn').value.trim(); if (!q) return;

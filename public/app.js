@@ -138,6 +138,8 @@ let lang = 'bn';
 let currentCat = 'all';
 let currentSearch = '';
 let allFoods = [];
+const priceHTML = f => f.oldPrice > f.price
+  ? `<del>৳${f.oldPrice}</del> ৳${f.price}` : `৳${f.price}`;
 let cart = {};
 try { cart = JSON.parse(localStorage.getItem('br_cart')) || {}; } catch (e) {}
 let pendingItem = null;
@@ -496,6 +498,12 @@ async function loadFoods(retries) {
     if (!res.ok) throw new Error('HTTP ' + res.status);
     allFoods = await res.json();
     if (!Array.isArray(allFoods)) throw new Error('Bad data');
+    // আগে সেভ করা কার্টে নতুন দাম বসাও
+    for (const item of Object.values(cart)) {
+      const f = allFoods.find(x => x.id === item.id);
+      if (f) Object.assign(item, { price: f.price, oldPrice: f.oldPrice });
+    }
+    renderCart();
     renderFoods();
   } catch(e) {
     if (retries < 3) {
@@ -544,6 +552,7 @@ function renderFoods() {
     const desc = f[lang]?.desc || f.en.desc;
     return `
       <div class="food-card" onclick="openDetails(${f.id})">
+        ${f.off ? `<span class="off-tag">-${f.off}%</span>` : ''}
         <img class="food-img" src="${f.img}" alt="${name}" loading="lazy" onerror="this.style.background='var(--border)'">
         <div class="food-info">
           <div class="badges">
@@ -554,7 +563,7 @@ function renderFoods() {
           <div class="food-desc">${desc}</div>
           <div class="rating">⭐ ${f.rating}</div>
           <div class="food-bot">
-            <span class="food-price">৳${f.price}</span>
+            <span class="food-price">${priceHTML(f)}</span>
             <button class="add-btn" onclick="event.stopPropagation();openDetails(${f.id})">+ ${t('addCart')}</button>
           </div>
         </div>
@@ -588,7 +597,7 @@ function openDetails(id) {
   document.getElementById('detailsName').textContent = name;
   document.getElementById('detailsDesc').textContent = desc;
   document.getElementById('detailsRating').textContent = '⭐ ' + pendingItem.rating + ' · Popular';
-  document.getElementById('detailsPrice').textContent = '৳' + pendingItem.price;
+  document.getElementById('detailsPrice').innerHTML = priceHTML(pendingItem);
 
   const badges = document.getElementById('detailsBadges');
   badges.innerHTML = '';

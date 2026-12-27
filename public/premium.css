@@ -1,11 +1,4 @@
-:root{--bg:#fbf7f4;--surface:rgba(255,255,255,.88);--surface2:rgba(255,255,255,.75);--border:rgba(120,60,40,.13)}
-body.dark{--bg:#100d18;--surface:rgba(38,32,52,.9);--surface2:rgba(52,44,68,.8);--border:rgba(255,255,255,.12)}
-body{background:var(--bg);isolation:isolate}
-.header,.cats{background:var(--surface)!important;}
-.food-card,.cart-panel,.site-footer{background:var(--surface)!important;border:1px solid var(--border);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 30px -18px rgba(90,30,10,.35)}
-.modal-box{background:var(--surface)!important;border:1px solid var(--border);border-radius:26px}
-body.dark .modal-box{background:rgba(30,25,42,.88)!important}
-.add-btn,.order-btn,.m-add{background:linear-gradient(120deg,#ff7a45,#d63d6b)!important;color:#fff!important;border:0!important;border-radius:999px}
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Hind+Siliguri:wght@400;500;600;700&display=swap');
 #chat{position:fixed;right:18px;bottom:92px;z-index:900;width:min(340px,calc(100vw - 36px));height:min(430px,70vh);display:none;flex-direction:column;border-radius:24px;padding:14px;gap:10px;color:var(--text);background:var(--surface);border:1px solid var(--border);box-shadow:0 20px 60px #0004}
 #chat.open{display:flex}
 #chatLog{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;font-size:14px}
@@ -13,18 +6,10 @@ body.dark .modal-box{background:rgba(30,25,42,.88)!important}
 #chatLog p.me{align-self:flex-end;background:#d63d6b;color:#fff}
 #chat input{padding:11px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font:inherit}
 
-/* ===== motion ===== */
-.food-card{position:relative;border-radius:22px;transition:transform .3s cubic-bezier(.22,1,.36,1)}
-.food-card:hover{transform:translateY(-6px);box-shadow:0 20px 36px -20px rgba(214,61,107,.5)}
-.food-img{transition:transform .8s cubic-bezier(.22,1,.36,1)}
-.food-card{overflow:hidden}
-.food-card:hover .food-img{transform:scale(1.09)}
-.food-info{position:relative}
-.cats{position:relative}
 #pill{position:absolute;left:0;top:0;border-radius:999px;background:linear-gradient(120deg,#ff7a45,#d63d6b);transition:transform .5s cubic-bezier(.34,1.35,.5,1),width .5s cubic-bezier(.34,1.35,.5,1)}
 .cat-btn{position:relative;flex-shrink:0}
 .cat-btn.active{background:transparent!important;border-color:transparent!important;color:#fff!important}
-.modal-wrap{display:flex;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25sbackdrop-filter .3s}
+.modal-wrap{display:flex;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
 .modal-wrap.open{opacity:1;visibility:visible;}
 .modal-box{transform:translateY(40px) scale(.92);transition:transform .5s cubic-bezier(.34,1.3,.5,1)}
 .modal-wrap.open .modal-box{transform:none}
@@ -48,5 +33,128 @@ body.dark .modal-box{background:rgba(30,25,42,.88)!important}
 #orb::before{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid #d63d6b;opacity:0;animation:ring 3.5s ease-out infinite}
 @keyframes ring{0%{transform:scale(.85);opacity:.7}60%,100%{transform:scale(1.35);opacity:0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.success-icon circle,.success-icon path{stroke-dashoffset:0}}
-#fx{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-.layout{background:transparent}
+
+
+/* ============ OBSIDIAN GLASS থিম ============ */
+:root{
+  --bg:#f3f0ec;--text:#17131f;--text2:#4b4556;--text3:#6d6777;--accent:#ea5a2a;--accent-dark:#c9461b;
+  --surface:rgba(255,255,255,.7);--surface2:rgba(255,255,255,.55);--border:rgba(30,20,50,.1);
+  --glass:linear-gradient(160deg,rgba(255,255,255,.82),rgba(255,255,255,.46));
+  --rim:linear-gradient(145deg,#fff,rgba(255,255,255,.15) 35%,rgba(30,20,50,.06) 65%,rgba(255,255,255,.9));
+  --depth:0 1px 2px rgba(30,20,50,.06),0 24px 48px -28px rgba(30,20,50,.35);
+  --grad:linear-gradient(115deg,#ffb547,#ff6a3d 55%,#f0356b);
+  --orb:.55;
+}
+body.dark{
+  --bg:#09090e;--text:#f6f3ef;--text2:#d3ced9;--text3:#a9a3b4;--accent:#ff8250;--accent-dark:#ff6a3d;
+  --surface:rgba(24,23,33,.72);--surface2:rgba(255,255,255,.07);--border:rgba(255,255,255,.1);
+  --glass:linear-gradient(160deg,rgba(255,255,255,.085),rgba(255,255,255,.025));
+  --rim:linear-gradient(145deg,rgba(255,255,255,.45),rgba(255,255,255,.04) 35%,rgba(255,255,255,.03) 65%,rgba(255,160,100,.3));
+  --depth:0 30px 50px -30px #000;
+  --orb:.3;
+}
+body{background:var(--bg)!important;font-family:'Hind Siliguri',system-ui,sans-serif}
+button,input,textarea,select{font-family:inherit}
+
+/* ভাসমান আলোর গোলা */
+#fx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#fx i{position:absolute;width:56vmax;height:56vmax;border-radius:50%;opacity:var(--orb);will-change:transform;background:radial-gradient(closest-side,var(--c),transparent);animation:float var(--d) ease-in-out infinite alternate}
+#fx i:nth-child(1){--c:#ff8a3d;--d:19s;top:-22vmax;left:-14vmax}
+#fx i:nth-child(2){--c:#7b5cff;--d:25s;top:5vmax;right:-22vmax}
+#fx i:nth-child(3){--c:#f0356b;--d:22s;bottom:-28vmax;left:18vmax}
+#fx i:nth-child(4){--c:#17c3b2;--d:29s;bottom:-18vmax;right:-10vmax}
+@keyframes float{50%{transform:translate3d(8vmax,6vmax,0) scale(1.18)}to{transform:translate3d(-6vmax,11vmax,0) scale(.9)}}
+
+/* কাচ: আধা-স্বচ্ছ পিঠ + আলো পড়া কিনারা */
+.header,.cats,.food-card,.cart-panel,.hero,.modal-box,.user-menu,#chat,.toast,.order-card,.site-footer{
+  background:var(--glass)!important;border:1px solid transparent!important;box-shadow:var(--depth)}
+.header,.cats,.food-card,.cart-panel,.hero,.modal-box{position:relative}
+.header::before,.cats::before,.food-card::before,.cart-panel::before,.hero::before,.modal-box::before{
+  content:'';position:absolute;inset:-1px;border-radius:inherit;padding:1.2px;background:var(--rim);pointer-events:none;z-index:4;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.header,.modal-box,#chat,.toast,.user-menu{-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%)}
+.modal-box{background:var(--glass),var(--surface)!important}
+#chat,.user-menu,.toast{background:var(--surface)!important;border-color:var(--border)!important;color:var(--text)!important}
+
+.header{position:sticky;top:10px;margin:10px 16px 0;border-radius:999px;padding:10px 14px 10px 24px}
+.logo{font-family:'Fraunces',Georgia,serif;font-size:25px}
+.search-wrap input,.lang-sel,.theme-toggle,.auth-btn,.orders-btn{border-radius:999px!important;background:var(--surface2)!important;border:1px solid var(--border)!important;color:var(--text)!important}
+.search-wrap input::placeholder{color:var(--text3)}
+.lang-sel option{background:#fff;color:#17131f}
+.cart-btn{border-radius:999px;background:var(--grad)!important}
+
+.cats{margin:14px 16px 0;border-radius:999px;padding:8px}
+.cat-btn{background:transparent!important;border:0!important;color:var(--text2)!important;font-size:14px;font-weight:500;padding:8px 18px;border-radius:999px;transition:background .25s,color .25s}
+.cat-btn:hover{background:var(--surface2)!important;color:var(--text)!important}
+.cat-btn.active{background:transparent!important;color:#fff!important}
+#pill{background:var(--grad);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 8px 20px -6px rgba(240,53,107,.65)}
+
+.layout{background:transparent;min-height:70vh}
+.menu-area{padding:18px 16px 30px;min-width:0}
+.sec-title{font-family:'Fraunces','Hind Siliguri',serif;font-size:24px;color:var(--text);margin:8px 4px 16px}
+.cart-panel{top:94px;height:calc(100vh - 110px);margin:18px 16px 0 0;border-radius:28px;color:var(--text)}
+
+/* বড় হিরো অংশ */
+.hero{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:12px;border-radius:36px;padding:30px 36px;margin-bottom:22px;overflow:hidden}
+.hero small{display:inline-block;padding:5px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface2);color:var(--text2);font-weight:600}
+.hero h1{font-family:'Fraunces','Hind Siliguri',serif;font-size:clamp(28px,3.6vw,48px);line-height:1.18;color:var(--text);margin:14px 0 8px}
+.hero h1 b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:sheen 5s ease-in-out infinite alternate}
+@keyframes sheen{to{background-position:100% 0}}
+.hero p{color:var(--text3);margin-bottom:18px}
+.hero-cta{border:0;border-radius:999px;padding:13px 26px;font-size:15px;font-weight:700;color:#fff;cursor:pointer;background:var(--grad);box-shadow:inset 0 1px 0 #fff8,0 14px 30px -12px #f0356b;transition:transform .2s}
+.hero-cta:hover{transform:translateY(-2px)}
+.stage{position:relative;justify-self:center;width:min(280px,100%);aspect-ratio:1}
+.stage::before{content:'';position:absolute;inset:-7%;border-radius:50%;background:conic-gradient(from 0deg,transparent,#ffb547,#f0356b,transparent 60%,#7b5cff,transparent);animation:spin 9s linear infinite;-webkit-mask:radial-gradient(closest-side,transparent 94%,#000 95%);mask:radial-gradient(closest-side,transparent 94%,#000 95%)}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;box-shadow:0 30px 50px -20px #000a}
+.glass-chip{position:absolute;padding:8px 14px;border-radius:18px;font-weight:700;font-size:13px;color:var(--text);background:var(--surface);border:1px solid var(--border);box-shadow:var(--depth);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);animation:bob 4s ease-in-out infinite alternate}
+.glass-chip.a{left:-8%;top:16%}.glass-chip.b{right:-6%;bottom:14%;animation-delay:-2s}
+@keyframes bob{to{transform:translateY(-12px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* খাবারের কার্ড */
+.food-grid{grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:18px}
+.food-card{border-radius:28px;padding:8px}
+.food-img{height:168px;border-radius:21px}
+.food-info{padding:12px 8px 6px}
+.food-name{font-size:16px;font-weight:700;color:var(--text)}
+.food-desc,.rating{color:var(--text3)}
+.food-price{font-family:'Fraunces','Hind Siliguri',serif;font-size:20px;color:var(--accent)}
+.add-btn{padding:8px 14px}
+.food-card:hover{transform:translateY(-8px);box-shadow:0 34px 50px -30px #f0356bcc}
+.food-card::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(220px circle at var(--mx,50%) var(--my,0%),rgba(255,190,120,.24),transparent 65%)}
+.food-card:hover::after{opacity:1}
+
+@media (max-width:768px){
+  .header{border-radius:28px;margin:8px 8px 0;padding:10px 12px;top:6px}
+  .cats{margin:10px 8px 0}
+  .menu-area{padding:14px 8px}
+  .cart-panel{height:auto;margin:0 8px 12px}
+  .hero{grid-template-columns:1fr;padding:24px 20px;text-align:center}
+  .stage{width:200px}
+  .food-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .food-img{height:118px}
+  .food-bot{flex-wrap:wrap;gap:6px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.header,.cart-panel{position:sticky}
+.header{z-index:100}
+.cart-panel{align-self:start}
+@media (max-width:768px){.cart-panel{position:relative;top:0}}
+.add-btn,.order-btn,.m-add{background:var(--grad)!important;color:#fff!important;border:0!important;border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 20px -10px #f0356b}
+.opt-btn{border-radius:999px}
+.opt-btn.sel{background:var(--grad)!important;color:#fff!important;border-color:transparent!important}
+#orb{background:var(--grad)}
+
+.chat-head{display:flex;justify-content:space-between;align-items:center}
+.chat-head button{border:0;background:var(--surface2);color:var(--text);width:30px;height:30px;border-radius:50%;cursor:pointer}
+#chatForm{display:flex;gap:8px}
+#chatForm input{flex:1;min-width:0;outline:none}
+#chatForm input:focus{border-color:var(--accent)!important}
+#chatSend{width:42px;height:42px;flex-shrink:0;border:0;border-radius:50%;background:var(--grad);color:#fff;cursor:pointer}
+
+/* ===== ডিসকাউন্ট ===== */
+del{color:var(--text3);font-family:'Hind Siliguri',sans-serif;font-size:.68em;font-weight:500;margin-right:4px;text-decoration-color:#f0356b;text-decoration-thickness:2px}
+.food-price{white-space:nowrap}
+.food-bot{flex-wrap:wrap;gap:8px}
+.off-tag{position:absolute;top:16px;left:16px;z-index:3;padding:4px 11px;border-radius:999px;font-weight:700;font-size:12px;color:#fff;background:var(--grad);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 18px -8px #000a}
+.glass-chip em{font-style:normal;color:#fff;background:var(--grad);border-radius:999px;padding:1px 7px;font-size:11px;margin-left:4px}
