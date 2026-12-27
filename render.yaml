@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: biterush
+    runtime: node
+    plan: starter
+    region: singapore
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    disk:
+      name: biterush-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_PATH
+        value: /var/data/biterush.db
+      - key: NODE_VERSION
+        value: 24
