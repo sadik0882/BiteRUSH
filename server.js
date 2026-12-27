@@ -530,23 +530,88 @@ app.post('/api/orders/:orderId/cancel', (req, res) => {
 
 // =================== AI AGENT ===================
 const chatHits = new Map();
-function localReply(q, bn) {
-  const has = (...w) => w.some(x => q.includes(x));
+// বাংলিশ (ইংরেজি অক্ষরে বাংলা) চেনার শব্দ
+const BANGLISH = /\b(ki|kiki|koto|koi|kothay|ache|ase|achhe|nai|pawa|paoa|pabo|paben|jai|jay|jabe|khabo|khete|khabar|chai|lagbe|dam|daam|taka|takar|moddhe|vitore|bhitore|kom|amar|ami|apni|apnar|apnader|tomader|ekhane|aikhane|akhane|kemon|kivabe|kibhabe|hobe|den|dao|din|bolo|bolen|vai|bhai|kono|konta|gula|gulo|jhal|misti|mishti|thanda|nasta|batil|korbo|korte|valo|bhalo|sosta|assalamu|salam)\b/;
+
+// ইংলিশ বাক্য চেনার শব্দ
+const ENGLISH = /\b(what|whats|how|much|many|where|when|which|who|why|can|could|do|does|is|are|am|the|have|has|i|my|me|you|your|please|show|want|need|give|tell|price|cost|under|below|within|cheap|cheapest|spicy|available|order|cancel|delivery|contact|offers?|discounts?|hi|hello|hey|thanks?|any|some|of|for|with)\b/;
+
+// শব্দ মেলানো: ইংরেজি শব্দ পুরো মিলতে হবে ("price" এর ভেতরের "rice" ধরবে না)
+const hasWord = (q, words) => words.some(w => /^[a-z ]+$/.test(w) ? new RegExp(`\\b${w}s?\\b`).test(q) : q.includes(w));
+
+const CATS = {
+  drinks: ['drink', 'juice', 'thanda', 'paniyo', 'ড্রিংক', 'ঠান্ডা', 'পানীয়', 'জুস'],
+  rice: ['biryani', 'rice', 'vat', 'bhat', 'বিরিয়ানি', 'রাইস', 'ভাত'],
+  burger: ['burger', 'বার্গার'],
+  pizza: ['pizza', 'পিৎজা', 'পিজা'],
+  chicken: ['chicken', 'murgi', 'চিকেন', 'মুরগি'],
+  dessert: ['dessert', 'sweet', 'misti', 'mishti', 'মিষ্টি'],
+  snacks: ['snack', 'nasta', 'স্ন্যাক', 'নাস্তা']
+};
+const CAT_BN = { rice: 'ভাত ও বিরিয়ানি', burger: 'বার্গার', pizza: 'পিৎজা', chicken: 'চিকেন', healthy: 'হেলদি খাবার', snacks: 'নাস্তা', premium: 'প্রিমিয়াম', gourmet: 'গুরমে', drinks: 'ড্রিংকস', dessert: 'মিষ্টি ও ডেজার্ট' };
+const CAT_EN = { rice: 'Rice & Biryani', burger: 'Burger', pizza: 'Pizza', chicken: 'Chicken', healthy: 'Healthy', snacks: 'Snacks', premium: 'Premium', gourmet: 'Gourmet', drinks: 'Drinks', dessert: 'Dessert' };
+
+function localReply(text, bn) {
+  const q = text
+    .replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d))
+    .replace(/\b(chiken|chikken|cicken)\b/g, 'chicken')
+    .replace(/\b(biriyani|biriani|briyani)\b/g, 'biryani')
+    .replace(/\b(bargar|berger)\b/g, 'burger')
+    .replace(/\b(piza|pizja)\b/g, 'pizza')
+    .replace(/\b(fuska|phuchka|fuchka)\b/g, 'fuchka');
+  const has = (...w) => hasWord(q, w);
   const list = a => a.slice(0, 8).map(f => `${bn ? f.bn.name : f.en.name} ৳${f.price}`).join('\n');
-  if (has('ডেলিভারি', 'delivery', 'charge', 'চার্জ')) return bn ? 'ডেলিভারি চার্জ ৪০ টাকা।' : 'Delivery charge is ৳40.';
-  if (has('cancel', 'বাতিল')) return bn ? 'লগইন করে "অর্ডার" থেকে বাতিল করতে পারবেন, ডেলিভারিতে বের হওয়ার আগে পর্যন্ত।' : 'Log in and open Orders to cancel before it goes out for delivery.';
-  if (has('contact', 'phone', 'whatsapp', 'যোগাযোগ', 'নম্বর')) return 'WhatsApp: 01829451260';
-  const cats = { drinks: ['drink', 'ড্রিংক', 'ঠান্ডা', 'পানীয়'], rice: ['biryani', 'বিরিয়ানি', 'rice', 'ভাত'], burger: ['burger', 'বার্গার'], pizza: ['pizza', 'পিৎজা'], chicken: ['chicken', 'চিকেন'], dessert: ['dessert', 'মিষ্টি', 'sweet'], snacks: ['snack', 'স্ন্যাক', 'নাস্তা'] };
-  for (const [c, w] of Object.entries(cats)) if (has(...w)) return list(foods.filter(f => f.cat === c));
-  const budget = Number((q.replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).match(/\d+/) || [])[0]);
-  if (budget) return list(foods.filter(f => f.price <= budget).sort((a, b) => b.price - a.price)) || (bn ? 'এই বাজেটে কিছু নেই।' : 'Nothing within that budget.');
-  if (has('veg', 'ভেজ', 'নিরামিষ')) return list(foods.filter(f => f.veg));
+
+  if (has('cancel', 'batil', 'বাতিল')) return bn ? 'লগইন করে "অর্ডার" থেকে বাতিল করতে পারবেন, ডেলিভারিতে বের হওয়ার আগে পর্যন্ত।' : 'Log in and open Orders to cancel before it goes out for delivery.';
+  if (has('delivery', 'charge', 'ডেলিভারি', 'চার্জ')) return bn ? 'ডেলিভারি চার্জ ৪০ টাকা।' : 'Delivery charge is ৳40.';
+  if (has('contact', 'phone', 'number', 'whatsapp', 'jogajog', 'যোগাযোগ', 'নম্বর')) return 'WhatsApp: 01829451260';
+
+  const amount = q.match(/\d+/);
+  const budget = amount ? Number(amount[0]) : 0;
+  const cat = Object.keys(CATS).find(c => has(...CATS[c]));
+
+  // নির্দিষ্ট খাবারের নাম লিখলে (যেমন "kacchi koto", "fuchka ache?")
+  const words = q.split(/[^a-z\u0980-\u09ff]+/).filter(w => w.length > 2);
+  const generic = ['set', 'meal', 'dish', 'food', 'special', 'with', 'and', 'egg', 'soft', 'drink', 'মিল', 'সেট', 'স্পেশাল', 'ড্রিংক'];
+  const scored = foods.map(f => {
+    const names = `${f.en.name} ${f.bn.name}`.toLowerCase().split(/[^a-z\u0980-\u09ff]+/);
+    return { f, n: words.filter(w => !generic.includes(w) && names.includes(w)).length };
+  });
+  const best = Math.max(...scored.map(x => x.n));
+  let found = best ? scored.filter(x => x.n === best).map(x => x.f) : cat ? foods.filter(f => f.cat === cat) : null;
+
+  if (found) {
+    if (budget) found = found.filter(f => f.price <= budget);
+    return found.length ? list(found) : (bn ? 'এই বাজেটে কিছু নেই।' : 'Nothing within that budget.');
+  }
+  if (budget) {
+    const fit = foods.filter(f => f.price <= budget).sort((a, b) => b.price - a.price);
+    return fit.length ? list(fit) : (bn ? 'এই বাজেটে কিছু নেই।' : 'Nothing within that budget.');
+  }
+  if (has('veg', 'vegetable', 'niramish', 'ভেজ', 'নিরামিষ')) return list(foods.filter(f => f.veg));
+  if (has('spicy', 'jhal', 'ঝাল')) return list(foods.filter(f => f.spicy));
+  if (has('offer', 'discount', 'chhar', 'ছাড়', 'অফার')) return list([...foods].sort((a, b) => b.off - a.off));
+  if (has('sosta', 'cheap', 'kom dam', 'kom dame', 'সস্তা', 'কম দাম')) return list([...foods].sort((a, b) => a.price - b.price));
+
+  // "kiki pawa jai", "menu", "ki ki ache"
+  if (has('menu', 'kiki', 'ki ki', 'khabar', 'ki ache', 'ki ase', 'ki pawa', 'food', 'available', 'what do you have', 'মেনু', 'কী কী', 'কি কি', 'খাবার', 'কী আছে', 'কি আছে', 'পাওয়া যায়')) {
+    const rows = Object.entries(bn ? CAT_BN : CAT_EN).map(([c, name]) => {
+      const min = Math.min(...foods.filter(f => f.cat === c).map(f => f.price));
+      return bn ? `• ${name} (৳${min} থেকে)` : `• ${name} (from ৳${min})`;
+    });
+    return (bn ? 'আমাদের এখানে পাবেন:\n' : 'We serve:\n') + rows.join('\n') + (bn ? '\nকোনটা দেখতে চান? যেমন লিখুন: "burger" বা "200 takar moddhe"' : '\nWhich would you like? Try "burger" or "under 200".');
+  }
+  if (has('hi', 'hello', 'hey', 'salam', 'assalamu', 'হাই', 'হ্যালো', 'সালাম')) return bn ? 'ওয়ালাইকুম আসসালাম! কী খেতে চান?' : 'Hello! What would you like to eat?';
+
   return bn ? 'মেনু, দাম, বাজেট, ডেলিভারি বা অর্ডার বাতিল নিয়ে জিজ্ঞেস করুন।' : 'Ask me about the menu, prices, budget, delivery or cancelling.';
 }
 app.post('/api/chat', async (req, res) => {
   const msg = String(req.body.message || '').slice(0, 300).trim();
   if (!msg) return res.status(400).json({ error: 'empty' });
-  const bn = req.body.lang !== 'en';
+  const low = msg.toLowerCase();
+  // যে ভাষায় লিখবে সেই ভাষায় উত্তর: বাংলা/বাংলিশ হলে বাংলা, ইংলিশ হলে ইংলিশ।
+  // শুধু খাবারের নাম বা সংখ্যা লিখলে সাইটের ভাষা অনুযায়ী।
+  const bn = /[\u0980-\u09ff]/.test(msg) || BANGLISH.test(low) || (!ENGLISH.test(low) && req.body.lang !== 'en');
   const key = process.env.ANTHROPIC_API_KEY;
   const now = Date.now(), hits = (chatHits.get(req.ip) || []).filter(t => now - t < 60000);
   if (key && hits.length < 10) {
@@ -556,7 +621,7 @@ app.post('/api/chat', async (req, res) => {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
         body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 400,
-          system: `You are BiteRUSH's food assistant. Reply briefly in ${bn ? 'Bangla' : 'English'}. Delivery ৳40. WhatsApp 01829451260. Only use this menu: ` + foods.map(f => `${f.en.name} ৳${f.price}`).join('; '),
+          system: `You are BiteRUSH's food assistant. Reply briefly in ${bn ? 'Bangla script' : 'English'}. Users often type Bangla in English letters (Banglish), e.g. "ki ki pawa jay"; understand it and answer in Bangla script. Delivery ৳40. WhatsApp 01829451260. Only use this menu: ` + foods.map(f => `${f.en.name} ৳${f.price}`).join('; '),
           messages: [{ role: 'user', content: msg }] }),
         signal: AbortSignal.timeout(15000)
       });
@@ -565,7 +630,7 @@ app.post('/api/chat', async (req, res) => {
       if (text) return res.json({ reply: text });
     } catch (e) { log('[CHAT] ' + e.message); }
   }
-  res.json({ reply: localReply(msg.toLowerCase(), bn) });
+  res.json({ reply: localReply(low, bn) });
 });
 
 // =================== START ===================

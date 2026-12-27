@@ -158,3 +158,9 @@ del{color:var(--text3);font-family:'Hind Siliguri',sans-serif;font-size:.68em;fo
 .food-bot{flex-wrap:wrap;gap:8px}
 .off-tag{position:absolute;top:16px;left:16px;z-index:3;padding:4px 11px;border-radius:999px;font-weight:700;font-size:12px;color:#fff;background:var(--grad);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 18px -8px #000a}
 .glass-chip em{font-style:normal;color:#fff;background:var(--grad);border-radius:999px;padding:1px 7px;font-size:11px;margin-left:4px}
+
+/* ===== কার্ট ও চ্যাটের স্ক্রলবার লুকানো (স্ক্রল করা যাবে) ===== */
+.cart-panel{overflow-x:hidden;scrollbar-width:none}
+.cart-panel::before{inset:0}
+#chatLog{overflow-x:hidden;scrollbar-width:none}
+.cart-panel::-webkit-scrollbar,#chatLog::-webkit-scrollbar{display:none}
